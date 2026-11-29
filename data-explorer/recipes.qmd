@@ -34,17 +34,19 @@ order. You do not always need all three.
 | 2 | **Group them** | `group_by()` | "for each gear", "for each kind of fish" |
 | 3 | **Add them up** | `summarise()` | "the total", "the average", "how many" |
 
-Join the steps with **`|>`**, which you read as the word **"then"**.
+Join the steps with **`|>`**, which you read as the word **"then"**. For the whole catch, keep **one row
+per trip** before you group.
 
 ```r
 landings |>
   filter(gaul_2_name == "Kilifi") |>
+  distinct(trip_id, .keep_all = TRUE) |>
   group_by(gear) |>
-  summarise(total_kg = sum(catch_kg, na.rm = TRUE))
+  summarise(total_kg = sum(tot_catch_kg, na.rm = TRUE), trips = n())
 ```
 
-*Read it as: take the landings, **then** keep only Kilifi, **then** group by gear, **then** add up the
-weight.*
+*Read it as: take the landings, **then** keep only Kilifi, **then** one row per trip, **then** group by
+gear, **then** add up.*
 
 ## The commands
 
@@ -54,10 +56,11 @@ weight.*
 | `filter(landings, gaul_2_name == "Kilifi")` | Keeps only the rows that match | One district only |
 | `filter(landings, catch_kg > 20)` | Keeps only the rows that match | The catches over 20 kg |
 | `select(landings, landing_date, catch_kg)` | Keeps only the columns you name | A shorter, tidier table |
-| `summarise(total = sum(catch_kg))` | Turns a column into one answer | The total weight |
+| `distinct(landings, trip_id, .keep_all = TRUE)` | Keeps one row per trip | Before adding up the whole catch |
+| `summarise(total_kg = sum(tot_catch_kg))` | Turns a column into one answer | The total catch, after one row per trip |
 | `group_by(gear)` before `summarise()` | One answer **for each group** | A total per gear |
-| `n()` inside `summarise()` | Counts the rows | How many records |
-| `mean()` inside `summarise()` | The average | Average weight per catch |
+| `n()` inside `summarise()` | Counts the rows | How many trips, after one row per trip |
+| `mean()` inside `summarise()` | The average | Average catch per trip, after one row per trip |
 | `nrow(landings)` / `names(landings)` | How many rows / what the columns are called | Getting your bearings |
 | `barplot(t$total_kg, names.arg = t$gear)` | Draws the bars | A picture for a report |
 
@@ -91,10 +94,11 @@ Always two ways out: **edit and press Run again**, or press **Start Over** to pu
 
 ::: {.callout-important appearance="simple"}
 **The one mistake to avoid.** `tot_catch_kg` is the **whole trip's** weight, repeated on every row of that
-trip. If you add it up across rows you count the same trip several times, and the answer comes out far too
-big.
+trip. Keep one row per trip before you add it up. Otherwise the same trip counts several times, and the
+answer comes out far too big.
 
-For a single catch, use **`catch_kg`**.
+**`catch_kg`** is the weight of one row. In KEFS it is only the part of the catch weighed by kind of fish.
+Use it to compare kinds of fish, not for the total catch.
 :::
 
 ```{=html}

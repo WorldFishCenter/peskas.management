@@ -11,7 +11,7 @@ webr:
 ## What this lesson is for
 
 In the first lesson you learned to press **Run** and read the answer. Now you will start asking questions
-of your data. *Which district landed the most fish? How much was landed last month?*
+of your data. *Which district landed the most fish? Which gear catches the most?*
 
 First, though, it helps to know how your data is arranged:
 
@@ -189,6 +189,9 @@ This difference matters in real work.
 
 If you added up `tot_catch_kg` over every row, you would count the same trip several times. The number
 would come out far too big. So use `tot_catch_kg` for a trip total, and `catch_kg` for a single catch.
+
+In KEFS, only part of each catch is sorted and weighed by kind of fish. So the `catch_kg` of a trip can
+add up to less than its `tot_catch_kg`. Lesson 4 shows how to add up the whole catch.
 :::
 
 You do not need to memorise the columns. The next lessons introduce them one at a time. For now, just hold
@@ -229,8 +232,9 @@ nrow(landings)   # number of records (rows)
 ncol(landings)   # number of columns
 ```
 
-The first number is how many catch records you hold, often many thousands. The second is how many pieces
-of information are kept about each catch.
+The first number is how many rows this lesson loaded. The panel near the top of the page says whether
+that is all your records or only part of them. The second number is how many pieces of information are
+kept about each row.
 
 That is far more than you could read by eye in a spreadsheet. This is exactly why we use R. It can look
 through all of it for you in a moment, which is what the next lessons will do.
@@ -250,17 +254,19 @@ above. **Keep this nearby. It is the dictionary for your data.**
 {{< include _data-dictionary.qmd >}}
 
 ::: {.callout-note appearance="simple"}
-## Two things that look different in your real table
+## Three things that look different in your real table
 
-The **column headings** are the same as the small example, so what you practised will work here. But two
-of the **values** look different, and it is worth knowing why before you go on.
+The **column headings** are the same as the small example, so what you practised will work here. But
+some of the **values** look different, and it is worth knowing why before you go on.
 
 - **The fish is a code.** In your real data `catch_taxon` holds a short code (for example `SKJ`, which
   means skipjack tuna), not a plain name. The `scientific_name` column gives its full name. In the small
   example we simply wrote *species 1*, *species 2* and *species 3*, so that nothing you practised
   depended on knowing which fish is which.
-- **`gaul_2_name` is the district, not the landing site.** The odd name comes from an international list
-  of areas. Your table records the **district** a record belongs to, not the individual beach or jetty.
+- **`gaul_2_name` is the district.** The odd name comes from an international list of areas. In Kenya
+  it is the sub-county. The beach or jetty is in another column, `landing_site`.
+- **Some boxes are empty.** R shows an empty box as `NA`, which means nothing was recorded there. When
+  you add things up by group, the empty ones come together in a group called `NA`.
 :::
 
 ## What you have learned

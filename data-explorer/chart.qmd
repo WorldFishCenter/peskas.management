@@ -146,7 +146,8 @@ easier to read.
 
 Time to draw your own records. A useful first question: **which gear brings in the most?**
 
-It is the same two steps. Work out the totals, then draw them.
+It is the same two steps. Work out the totals, then draw them. The totals are worked out as in the last
+lesson: one row per trip, then add up `tot_catch_kg`.
 
 ::: {.callout-note appearance="simple"}
 **One thing to know first.** A chart needs numbers to draw. If there is nothing to draw — because you are
@@ -166,8 +167,9 @@ appear.
 ```{webr}
 #| autorun: false
 gear_totals <- landings |>
+  distinct(trip_id, .keep_all = TRUE) |>
   group_by(gear) |>
-  summarise(total_kg = sum(catch_kg, na.rm = TRUE))
+  summarise(total_kg = sum(tot_catch_kg, na.rm = TRUE))
 
 gear_totals
 ```
@@ -188,8 +190,8 @@ barplot(
 ```
 
 ::: {.callout-tip appearance="simple"}
-**What you should see:** one bar for each fishing method in your records, with the tallest bar showing the
-gear that brings in the most weight.
+**What you should see:** one bar for each fishing method in your records. The tallest bar is the gear
+whose recorded trips brought in the most weight.
 
 If the labels look cramped, that is normal on a small screen. Try removing `las = 2` and pressing **Run**
 again to see the difference it makes.
@@ -207,8 +209,9 @@ Press **Hint** if you would like a suggestion.
 #| envir: global
 #| caption: "Chart your catch, grouped by a column you choose"
 my_totals <- landings |>
+  distinct(trip_id, .keep_all = TRUE) |>
   group_by(______) |>
-  summarise(total_kg = sum(catch_kg, na.rm = TRUE))
+  summarise(total_kg = sum(tot_catch_kg, na.rm = TRUE))
 
 barplot(
   my_totals$total_kg,
@@ -221,24 +224,26 @@ barplot(
 ```
 
 ::: { .hint exercise="ex_chart_column" }
-Any column that holds **words** rather than numbers will work. Good ones to try:
+Choose a column **about the trip** that holds words rather than numbers. Good ones to try:
 
 - `gaul_2_name` — one bar for each district
-- `catch_taxon` — one bar for each kind of fish
+- `vessel_type` — one bar for each kind of boat
 
 Put the **same** name in both blanks.
 :::
 
 ::: { .hint exercise="ex_chart_column" }
-If you choose `catch_taxon` you may get a great many bars, because there are many kinds of fish. That is
-not a mistake. It is a sign that a chart with fewer groups, like `gaul_2_name`, is easier to read.
+A column **about each catch**, such as `catch_taxon`, does not work here. This box keeps one row per trip,
+so it would keep only the first kind of fish of each trip. The dictionary in lesson 2 shows which columns
+are about the trip.
 :::
 
 ::: { .solution exercise="ex_chart_column" }
 ```r
 my_totals <- landings |>
+  distinct(trip_id, .keep_all = TRUE) |>
   group_by(gaul_2_name) |>
-  summarise(total_kg = sum(catch_kg, na.rm = TRUE))
+  summarise(total_kg = sum(tot_catch_kg, na.rm = TRUE))
 
 barplot(
   my_totals$total_kg,

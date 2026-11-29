@@ -151,12 +151,13 @@ How to use this page
 </tr>
 </tbody>
 </table>
-<p>Join the steps with <strong><code>|&gt;</code></strong>, which you read as the word <strong>“then”</strong>.</p>
+<p>Join the steps with <strong><code>|&gt;</code></strong>, which you read as the word <strong>“then”</strong>. For the whole catch, keep <strong>one row per trip</strong> before you group.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>landings <span class="sc">|&gt;</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(gaul_2_name <span class="sc">==</span> <span class="st">"Kilifi"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(gear) <span class="sc">|&gt;</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">total_kg =</span> <span class="fu">sum</span>(catch_kg, <span class="at">na.rm =</span> <span class="cn">TRUE</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p><em>Read it as: take the landings, <strong>then</strong> keep only Kilifi, <strong>then</strong> group by gear, <strong>then</strong> add up the weight.</em></p>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(trip_id, <span class="at">.keep_all =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(gear) <span class="sc">|&gt;</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">total_kg =</span> <span class="fu">sum</span>(tot_catch_kg, <span class="at">na.rm =</span> <span class="cn">TRUE</span>), <span class="at">trips =</span> <span class="fu">n</span>())</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p><em>Read it as: take the landings, <strong>then</strong> keep only Kilifi, <strong>then</strong> one row per trip, <strong>then</strong> group by gear, <strong>then</strong> add up.</em></p>
 </section>
 <section id="the-commands" class="level2">
 <h2 class="anchored" data-anchor-id="the-commands">The commands</h2>
@@ -195,31 +196,36 @@ How to use this page
 <td>A shorter, tidier table</td>
 </tr>
 <tr class="odd">
-<td><code>summarise(total = sum(catch_kg))</code></td>
-<td>Turns a column into one answer</td>
-<td>The total weight</td>
+<td><code>distinct(landings, trip_id, .keep_all = TRUE)</code></td>
+<td>Keeps one row per trip</td>
+<td>Before adding up the whole catch</td>
 </tr>
 <tr class="even">
+<td><code>summarise(total_kg = sum(tot_catch_kg))</code></td>
+<td>Turns a column into one answer</td>
+<td>The total catch, after one row per trip</td>
+</tr>
+<tr class="odd">
 <td><code>group_by(gear)</code> before <code>summarise()</code></td>
 <td>One answer <strong>for each group</strong></td>
 <td>A total per gear</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>n()</code> inside <code>summarise()</code></td>
 <td>Counts the rows</td>
-<td>How many records</td>
-</tr>
-<tr class="even">
-<td><code>mean()</code> inside <code>summarise()</code></td>
-<td>The average</td>
-<td>Average weight per catch</td>
+<td>How many trips, after one row per trip</td>
 </tr>
 <tr class="odd">
+<td><code>mean()</code> inside <code>summarise()</code></td>
+<td>The average</td>
+<td>Average catch per trip, after one row per trip</td>
+</tr>
+<tr class="even">
 <td><code>nrow(landings)</code> / <code>names(landings)</code></td>
 <td>How many rows / what the columns are called</td>
 <td>Getting your bearings</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>barplot(t$total_kg, names.arg = t$gear)</code></td>
 <td>Draws the bars</td>
 <td>A picture for a report</td>
@@ -339,6 +345,10 @@ places its own warnings around it, so anything but the tables would fight with t
 </table>
 <p><strong>About the trip</strong> — the same on every row of that trip</p>
 <table class="caption-top table">
+<colgroup>
+<col style="width: 47%">
+<col style="width: 52%">
+</colgroup>
 <thead>
 <tr class="header">
 <th>Column</th>
@@ -352,33 +362,37 @@ places its own warnings around it, so anything but the tables would fight with t
 </tr>
 <tr class="even">
 <td><code>gaul_2_name</code></td>
-<td>The district, or area</td>
+<td>The district, or area. In Kenya, the sub-county</td>
 </tr>
 <tr class="odd">
+<td><code>landing_site</code></td>
+<td>The beach or jetty where the boat landed</td>
+</tr>
+<tr class="even">
 <td><code>gear</code></td>
 <td>The fishing method, such as hand line or gillnet</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>vessel_type</code></td>
 <td>The boat used, such as a dhow</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>n_fishers</code></td>
 <td>How many people were fishing</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>trip_duration_hrs</code></td>
 <td>How many hours the trip lasted</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>catch_habitat</code></td>
 <td>Where they fished, such as reef</td>
 </tr>
-<tr class="even">
-<td><code>tot_catch_kg</code></td>
-<td>Total weight of the <strong>whole trip</strong>, in kg</td>
-</tr>
 <tr class="odd">
+<td><code>tot_catch_kg</code></td>
+<td>Total weight of the <strong>whole trip</strong>, in kg. Count it once per trip</td>
+</tr>
+<tr class="even">
 <td><code>tot_catch_price</code></td>
 <td>Total value of the whole trip</td>
 </tr>
@@ -415,11 +429,11 @@ places its own warnings around it, so anything but the tables would fight with t
 </tr>
 <tr class="odd">
 <td><code>catch_kg</code></td>
-<td>The weight of <strong>that row</strong>, in kg</td>
+<td>The weight of <strong>that row</strong>, in kg. In KEFS, only the part of the catch weighed by kind of fish</td>
 </tr>
 <tr class="even">
 <td><code>catch_price</code></td>
-<td>The value of that catch</td>
+<td>The value of that row</td>
 </tr>
 </tbody>
 </table>
@@ -429,8 +443,8 @@ places its own warnings around it, so anything but the tables would fight with t
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong>The one mistake to avoid.</strong> <code>tot_catch_kg</code> is the <strong>whole trip’s</strong> weight, repeated on every row of that trip. If you add it up across rows you count the same trip several times, and the answer comes out far too big.</p>
-<p>For a single catch, use <strong><code>catch_kg</code></strong>.</p>
+<p><strong>The one mistake to avoid.</strong> <code>tot_catch_kg</code> is the <strong>whole trip’s</strong> weight, repeated on every row of that trip. Keep one row per trip before you add it up. Otherwise the same trip counts several times, and the answer comes out far too big.</p>
+<p><strong><code>catch_kg</code></strong> is the weight of one row. In KEFS it is only the part of the catch weighed by kind of fish. Use it to compare kinds of fish, not for the total catch.</p>
 </div>
 </div>
 </div>

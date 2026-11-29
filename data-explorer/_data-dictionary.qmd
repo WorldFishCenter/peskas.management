@@ -37,13 +37,14 @@ places its own warnings around it, so anything but the tables would fight with t
 | Column | Meaning |
 |--------|---------|
 | `landing_date` | The day the catch came to shore |
-| `gaul_2_name` | The district, or area |
+| `gaul_2_name` | The district, or area. In Kenya, the sub-county |
+| `landing_site` | The beach or jetty where the boat landed |
 | `gear` | The fishing method, such as hand line or gillnet |
 | `vessel_type` | The boat used, such as a dhow |
 | `n_fishers` | How many people were fishing |
 | `trip_duration_hrs` | How many hours the trip lasted |
 | `catch_habitat` | Where they fished, such as reef |
-| `tot_catch_kg` | Total weight of the **whole trip**, in kg |
+| `tot_catch_kg` | Total weight of the **whole trip**, in kg. Count it once per trip |
 | `tot_catch_price` | Total value of the whole trip |
 
 **About each catch** — one row each, or one per size class when the fish were counted by size
@@ -54,5 +55,5 @@ places its own warnings around it, so anything but the tables would fight with t
 | `scientific_name` | The fish's scientific, or Latin, name |
 | `length_cm` | The fish length, in centimetres |
 | `n_fish` | How many fish that length stands for |
-| `catch_kg` | The weight of **that row**, in kg |
-| `catch_price` | The value of that catch |
+| `catch_kg` | The weight of **that row**, in kg. In KEFS, only the part of the catch weighed by kind of fish |
+| `catch_price` | The value of that row |

@@ -122,9 +122,10 @@ That is all "coding" is here. Small instructions you can change, with the answer
 
 ## This works on YOUR data too
 
-The table above was made up. In the next lessons the table will be **your real landing records**. It is
-the same data you can open in **Data Download** under **Trips**, from your own districts. The monthly
-figures in Data Download are not used in these lessons.
+The table above was made up. In the next lessons the table will be **your real landing records**. They
+are the validated trips you can open in **Data Download** under **Trips**, from your own districts. A
+lesson loads at most a few thousand of them, and the panel below says which. The monthly figures in Data
+Download are not used in these lessons.
 
 Your records are fetched for you as soon as you open a lesson. You do not have to do anything:
 
@@ -157,9 +158,9 @@ no records to show yet.
 
 Each lesson is short and uses your own data. You will learn to answer everyday questions:
 
-- 🔎 **Find the rows you need** — *"Show me only the landings from Vanga."* — *"Only last month."*
+- 🔎 **Find the rows you need** — *"Show me only the landings from Vanga."* — *"Only the big catches."*
 - 📋 **Pick the columns you need** — *"I only want the date, the district and the weight."*
-- ➕ **Add it up** — *"What is the total catch at each district?"* — *"Which gear catches the most?"*
+- ➕ **Add it up** — *"How much did the recorded trips catch in each district?"* — *"Which gear catches the most?"*
 
 You will only ever **press Run** and **change small things**. Take the lessons in order.
 

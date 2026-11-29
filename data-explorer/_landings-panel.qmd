@@ -10,7 +10,7 @@ NOTE: do not write that shortcode literally in this file, not even inside a comm
 resolves include shortcodes in a text pass that does not respect HTML comments, so a file naming itself
 includes itself, and the render dies with "Maximum call stack size exceeded".
 
-Six cells, in this order:
+The cells, in this order:
 
  1. `landings_state` (OJS, hidden) — fetches GET /api/data-download/explorer-data. This is the ONLY copy
     of the contract with the app: the localStorage keys `authToken` and `apiBaseUrl` (published by
@@ -23,8 +23,8 @@ Six cells, in this order:
     OJS cells are load-bearing in this extension already.
     Referencing `landings_reload` at the top is what makes the button work: OJS re-runs a cell when
     anything it reads changes, and Inputs.button counts its clicks, so each press re-fetches.
-    The row cap comes back in the `X-Row-Cap` response header rather than being written here, so the
-    number the panel quotes cannot drift from LESSON_ROW_CAP in api/data-download/explorer-data.js.
+    The `X-Row-Cap` response header comes back only when the cap cut the records short, carrying
+    LESSON_ROW_CAP from api/data-download/explorer-data.js, so the number cannot drift from it.
 
  2. `landings_rows` (OJS mutable) — the last rows that loaded SUCCESSFULLY, and the value the R cell
     consumes. `landings_state` writes it and nothing else does. It exists so a reload cannot briefly blank
@@ -40,10 +40,12 @@ Six cells, in this order:
     page. Guarding a stray click was not worth a visible defect, and a repeat press only restarts the
     same generator.
 
- 5. `landings_placeholder` / `landings_input` / `landings_empty` — the empty-data bridge. See the note
-    on the placeholder cell: an empty array cannot cross into webR at all.
+ 5. `landings_placeholder` / `landings_settled` / `landings_input` / `landings_empty` — the empty-data
+    bridge. See the note on the placeholder cell: an empty array cannot cross into webR at all. And see the
+    note on `landings_settled`: the R cell must get its inputs once per load, never mid-fetch.
 
- 6. the guard (webr, `include: false`) — builds the data frame WITHOUT trusting the incoming shape.
+ 6. an empty `landings` for a box run before the first load settles, then the guard (webr,
+    `include: false`), which builds the data frame WITHOUT trusting the incoming shape.
     quarto-live may hand over a data.frame already, or a list of row-lists. `as.data.frame()` on the
     latter does not error: it silently returns ONE row with every column repeated per record, so
     5,000 records become a 1 x 85,000 table that `nrow()` then reports as 1. A lesson built on that
@@ -102,7 +104,6 @@ landings_state = {
     // panel text, so anything else here would throw and take the whole panel down with it.
     const rows = await res.json();
     const safeRows = Array.isArray(rows) ? rows : [];
-    // Absent on an older deployment; the panel then just omits the sentence about the cap.
     const cap = Number(res.headers.get("X-Row-Cap"));
     mutable landings_rows = safeRows;
     yield ({ phase: "ready", rows: safeRows, cap: Number.isFinite(cap) && cap > 0 ? cap : null });
@@ -134,12 +135,20 @@ landings_placeholder = ({
 
 ```{ojs}
 //| echo: false
-landings_input = landings_rows.length > 0 ? landings_rows : [landings_placeholder]
+// Pending while a fetch is in flight, so the R cell below runs once per load. quarto-live starts a new
+// evaluation on every input change and runs them concurrently once R is up; the page-open run (no rows)
+// and the loaded run then overwrote each other's inputs, and `landings` kept the columns but no rows.
+landings_settled = landings_state.phase === "loading" ? new Promise(() => {}) : landings_rows
 ```
 
 ```{ojs}
 //| echo: false
-landings_empty = landings_rows.length === 0
+landings_input = landings_settled.length > 0 ? landings_settled : [landings_placeholder]
+```
+
+```{ojs}
+//| echo: false
+landings_empty = landings_settled.length === 0
 ```
 :::
 
@@ -180,13 +189,19 @@ landings_empty = landings_rows.length === 0
     Press the button below to try again.
   </div>`;
 
-  const capped = s.cap && s.rows.length >= s.cap;
+  // The dates are said because a capped load is the first rows of the file, not the newest.
+  const trips = new Set(s.rows.map(r => r.trip_id)).size;
+  const dates = s.rows.map(r => String(r.landing_date || "").slice(0, 10)).filter(Boolean).sort();
+  const day = iso => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB",
+    { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
   return html`<div class="alert alert-success mb-0">
-    <strong>Your records are ready.</strong>
-    ${s.rows.length.toLocaleString()} records loaded when you opened this page.
-    ${capped
-      ? html`That is the most a lesson loads. If you have more records, open the
-             <strong>Data Download</strong> tab and choose <strong>Trips</strong> to get them all.`
+    <strong>Your records are ready:</strong>
+    ${s.rows.length.toLocaleString()} validated records from ${trips.toLocaleString()} trips${dates.length
+      ? html`, landed from ${day(dates[0])} to ${day(dates[dates.length - 1])}` : ""}.
+    ${s.cap
+      ? html`A lesson loads at most ${s.cap.toLocaleString()} records, so this is <strong>only part of
+             your records</strong>, and not always the newest. To get them all, open the
+             <strong>Data Download</strong> tab and choose <strong>Trips</strong>.`
       : html`They are the same records you can open in the <strong>Data Download</strong> tab,
              under <strong>Trips</strong>.`}
   </div>`;
@@ -211,6 +226,18 @@ viewof landings_reload = {
 :::
 
 ::: {.lesson-plumbing}
+```{webr}
+#| include: false
+if (!exists("landings")) {
+  landings <- data.frame(
+    survey_id = character(), trip_id = character(), landing_date = character(),
+    gaul_2_name = character(), gear = character(), catch_taxon = character(),
+    catch_kg = numeric(), n_catch = numeric(), tot_catch_kg = numeric(),
+    stringsAsFactors = FALSE
+  )
+}
+```
+
 ```{webr}
 #| include: false
 #| input:

@@ -147,7 +147,7 @@ You can also filter on a **number** — no quotes needed. This keeps only catche
 filter(example, catch_kg > 5)
 ```
 
-Now on your real data. This keeps only the catches heavier than 20 kg — the big ones. Press **Run**:
+Now on your real data. This keeps only the rows heavier than 20 kg — the big catches. Press **Run**:
 
 ```{webr}
 #| autorun: false
@@ -269,7 +269,7 @@ select(example, landing_date, gaul_2_name, catch_kg)
 ```{=html}
 <div class="col-chips diagram">
   Keep: <span class="keep">landing_date</span><span class="keep">gaul_2_name</span><span class="keep">catch_kg</span>
-  &#160;&#160; Drop: <span class="drop">trip_id</span><span class="drop">gear</span><span class="drop">catch_taxon</span>
+  &#160;&#160; Drop: <span class="drop">trip_id</span><span class="drop">gear</span><span class="drop">catch_taxon</span><span class="drop">tot_catch_kg</span>
 </div>
 ```
 [`select()` keeps the green columns and leaves out the rest.]{.diagram-caption}
@@ -287,7 +287,7 @@ Most real questions need two steps: keep only **your** district, **and** keep on
 symbol **`|>`** (called the *pipe*) lets you do steps **in order**, left to right. Read it as the word
 **"then"**.
 
-The box below says: *take the landings, **then** keep only the catches over 20 kg, **then** keep these
+The box below says: *take the landings, **then** keep only the rows over 20 kg, **then** keep these
 three columns.* Press **Run**:
 
 ```{webr}

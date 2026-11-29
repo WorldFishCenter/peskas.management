@@ -20,7 +20,8 @@
  *   defaults to their first accessible survey's country so lessons work without a picker.
  *
  * Response: application/json — a bare array of landing-record objects.
- *   Header `X-Row-Cap` carries LESSON_ROW_CAP so the lesson can report the cap without duplicating it.
+ *   Header `X-Row-Cap` carries LESSON_ROW_CAP when the cap cut the answer short; the trip the cap cut
+ *   through is dropped, so every trip the lesson gets is whole.
  *
  * @module api/data-download/explorer-data
  */
@@ -29,6 +30,7 @@ const { withMiddleware, authenticateUser } = require('../../lib/middleware');
 const {
   resolveDownload,
   fetchDownloadRows,
+  dropCutTrip,
   downloadAuditDetails,
   sendDownloadError
 } = require('../../lib/download');
@@ -74,16 +76,16 @@ async function handler(req, res) {
     const download = await resolveDownload(req.user, { ...queryParams, dataset: 'landings' });
 
     // One PeSKAS call per permitted form, merged and capped.
-    const { data: rows } = await fetchDownloadRows(download, LESSON_ROW_CAP);
+    const { data } = await fetchDownloadRows(download, LESSON_ROW_CAP);
+    const capped = data.length >= LESSON_ROW_CAP;
+    const rows = dropCutTrip(data, LESSON_ROW_CAP);
 
     res.setHeader('Cache-Control', 'no-store');
 
-    // The lesson panel tells the learner how many records it loaded, so it has to read the cap from
-    // here rather than repeat the number — otherwise changing LESSON_ROW_CAP silently makes the lesson
-    // lie. A header keeps the body a bare array, which is the shape quarto-live's `input` option
-    // converts straight into an R data.frame. Readable cross-origin because setCorsHeaders lists this
-    // header in EXPOSED_HEADERS (lessons run on :3000 against the API on :3001 in development).
-    res.setHeader('X-Row-Cap', String(LESSON_ROW_CAP));
+    // The lesson panel says when it got only part of the records, so it reads the cap from here
+    // rather than repeat the number. A header keeps the body a bare array, the shape quarto-live's
+    // `input` option converts into an R data.frame. Readable cross-origin through EXPOSED_HEADERS.
+    if (capped) res.setHeader('X-Row-Cap', String(LESSON_ROW_CAP));
 
     await logAuditEvent(database, {
       username: req.user.username,

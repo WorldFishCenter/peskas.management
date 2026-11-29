@@ -10,8 +10,8 @@ webr:
 ::: {.callout-note appearance="simple"}
 ## What this lesson is for
 
-This is where the data starts answering real questions: *What is the total catch at each district? Which
-gear brings in the most? How many trips were recorded last month?*
+This is where the data starts answering real questions: *How much did the recorded trips catch in each
+district? Which gear brings in the most? How many trips were recorded?*
 
 All of these are **"add it up by group"** questions. This lesson shows you how, with two commands.
 Press **Run** on each box. Remember: **you cannot break anything.**
@@ -155,9 +155,54 @@ example |>
 Each row has its total weight, its average weight, and how many rows there were.
 :::
 
+## The whole catch: one row per trip
+
+So far you added up `catch_kg`, the weight of each kind of fish. In the example every fish was weighed, so
+that gave the whole catch. In your real data it does not always. In KEFS, only part of each catch is
+sorted and weighed by kind of fish. Adding up `catch_kg` there gives far too small a number.
+
+The weight of the whole trip is **`tot_catch_kg`**. As you saw in lesson 2, it repeats on every row of the
+trip. So first keep **one row per trip**, then add it up.
+
+`distinct()` from the last lesson does the first step. Give it `trip_id`, and `.keep_all = TRUE` to keep
+all the other columns as well. Press **Run**:
+
+```{webr}
+#| autorun: false
+example |>
+  distinct(trip_id, .keep_all = TRUE)
+```
+
+::: {.callout-tip appearance="simple"}
+**What you should see:** **2 rows**, one for each trip. Each still has its `tot_catch_kg`: **20** for
+`trip_1` and **14** for `trip_2`.
+:::
+
+Now add up the trips. `n()` now counts **trips**, because there is one row for each. Press **Run**:
+
+```{webr}
+#| autorun: false
+example |>
+  distinct(trip_id, .keep_all = TRUE) |>
+  group_by(gaul_2_name) |>
+  summarise(total_kg = sum(tot_catch_kg), trips = n())
+```
+
+::: {.callout-tip appearance="simple"}
+**What you should see:** Shimoni **20** kg from **1** trip, and Vanga **14** kg from **1** trip.
+
+The totals match the ones above, because every fish in the example was weighed. In your real data, this is
+the total you can trust.
+:::
+
+::: {.callout-important appearance="simple"}
+**For the whole catch: one row per trip, then add up `tot_catch_kg`.** Use `catch_kg` only to compare
+kinds of fish.
+:::
+
 ## Now your own data
 
-Let's total the catch **per district** in your real data.
+Let's total the catch **per district** in your real data, the same way.
 
 Real records sometimes have a **missing** weight. Adding `na.rm = TRUE` tells R to skip those, so you
 still get an answer. Press **Run**:
@@ -165,22 +210,33 @@ still get an answer. Press **Run**:
 ```{webr}
 #| autorun: false
 landings |>
+  distinct(trip_id, .keep_all = TRUE) |>
   group_by(gaul_2_name) |>
-  summarise(total_kg = sum(catch_kg, na.rm = TRUE))
+  summarise(total_kg = sum(tot_catch_kg, na.rm = TRUE), trips = n())
 ```
+
+::: {.callout-tip appearance="simple"}
+**What you should see:** one row for each district, with the weight its trips brought in and how many
+trips that is.
+
+These are only the trips recorded and loaded in this lesson, not everything landed in the district. A row
+called `NA` holds the trips with no district recorded.
+:::
 
 ## Put it all together
 
 This is the real reward. Using everything from the last two lessons, you can answer a proper question,
-like *"how much does each gear bring in?"* You **group by** gear, then **add up**. Press **Run**:
+like *"how much does each gear bring in?"* You keep **one row per trip**, **group by** gear, then **add
+up**. Press **Run**:
 
 ```{webr}
 #| autorun: false
 landings |>
+  distinct(trip_id, .keep_all = TRUE) |>
   group_by(gear) |>
   summarise(
-    total_kg = sum(catch_kg, na.rm = TRUE),
-    number   = n()
+    total_kg = sum(tot_catch_kg, na.rm = TRUE),
+    trips    = n()
   )
 ```
 
@@ -189,7 +245,8 @@ landings |>
 Now answer the question a supervisor actually asks: *"in **my** district, how much does each gear bring
 in?"*
 
-That means one more step at the front. **Filter** to your district, **group by** gear, then **add up**.
+That means one more step at the front. **Filter** to your district, keep **one row per trip**, **group
+by** gear, then **add up**.
 
 Replace the blanks `______` with one district name from your own data, keeping the quotes, then press
 **Run**. Press **Hint** if you need it.
@@ -200,10 +257,11 @@ Replace the blanks `______` with one district name from your own data, keeping t
 #| caption: "Total catch per gear, in your own district"
 landings |>
   filter(gaul_2_name == "______") |>
+  distinct(trip_id, .keep_all = TRUE) |>
   group_by(gear) |>
   summarise(
-    total_kg = sum(catch_kg, na.rm = TRUE),
-    number   = n()
+    total_kg = sum(tot_catch_kg, na.rm = TRUE),
+    trips    = n()
   )
 ```
 
@@ -218,17 +276,18 @@ With a district called `Kilifi` it would be:
 ```r
 landings |>
   filter(gaul_2_name == "Kilifi") |>
+  distinct(trip_id, .keep_all = TRUE) |>
   group_by(gear) |>
   summarise(
-    total_kg = sum(catch_kg, na.rm = TRUE),
-    number   = n()
+    total_kg = sum(tot_catch_kg, na.rm = TRUE),
+    trips    = n()
   )
 ```
 :::
 
 ::: {.callout-tip appearance="simple"}
-**What you should see:** one row per fishing method used in that district, with its total weight and how
-many rows there were. That is a real answer to a real question — from your own records.
+**What you should see:** one row per fishing method used in that district. Each has the weight its trips
+brought in, and how many trips that is. That is a real answer to a real question — from your own records.
 
 If the table comes back **empty**, the district name is spelled differently in your data. Check it with
 `distinct(landings, gaul_2_name)` and copy it again.
@@ -239,7 +298,7 @@ If the table comes back **empty**, the district name is spelled differently in y
 One last task, and this time there are no blanks to fill. The box below is **empty**. Write the answer
 yourself, using the two commands from this lesson.
 
-**The question:** *across all your records, what is the total weight for each kind of fish?*
+**The question:** *in the records loaded here, what weight was recorded for each kind of fish?*
 
 Take your time. Press **Hint** as often as you need, and **Solution** if you would rather see it and read
 it through. Getting there with a hint still counts.
@@ -247,14 +306,13 @@ it through. Getting there with a hint still counts.
 ```{webr}
 #| exercise: ex_make_taxon
 #| envir: global
-#| caption: "Total weight for each kind of fish"
+#| caption: "Weight recorded for each kind of fish"
 # Write your answer here. Start from landings.
 
 ```
 
 ::: { .hint exercise="ex_make_taxon" }
-Every answer in this lesson had the same three parts. Start from your table, **then** group, **then** add
-up:
+Start from your table, **then** group, **then** add up:
 
 ```r
 landings |>
@@ -264,8 +322,9 @@ landings |>
 :::
 
 ::: { .hint exercise="ex_make_taxon" }
-The kind of fish is the column `catch_taxon`, and the weight is `catch_kg`. Remember `na.rm = TRUE` so
-missing weights are skipped.
+The kind of fish is the column `catch_taxon`, and its weight is `catch_kg`. Here you do not keep one row
+per trip, because each kind of fish has its own rows. Remember `na.rm = TRUE` so missing weights are
+skipped.
 :::
 
 ::: { .solution exercise="ex_make_taxon" }
@@ -277,8 +336,11 @@ landings |>
 :::
 
 ::: {.callout-tip appearance="simple"}
-**What you should see:** one row for each kind of fish in your records, with its total weight. The largest
-number is the species that brings in the most weight overall.
+**What you should see:** one row for each kind of fish in your records, with the weight recorded for it.
+The largest number is the kind of fish that makes up most of the weighed catch.
+
+In KEFS this is only the weighed part of the catch. It tells you which kinds of fish make up the catch, not
+how much was caught in all.
 
 Want to go further? Add `filter(gaul_2_name == "...")` as a first step to answer it for **your district
 only**.
@@ -289,7 +351,12 @@ only**.
 - **`summarise(name = sum(column))`** — add a column up into one answer (also `mean()` for the average,
   `n()` for a count).
 - **`group_by(column)`** before `summarise()` — get **one answer per group** instead of one overall.
+- **For the whole catch**, keep one row per trip first, with `distinct(trip_id, .keep_all = TRUE)`, then
+  add up `tot_catch_kg`. `n()` then counts trips.
+- **`catch_kg`** is for comparing kinds of fish, not for the total catch.
 - **`na.rm = TRUE`** — skip missing values so you still get a result.
+
+Every total here is for the trips recorded and loaded in the lesson, not for everything landed.
 
 Put together with `filter` and `select` from the last lesson, you can now answer most everyday questions
 about your data: totals and averages, for any group, in any part of your records. That is the whole

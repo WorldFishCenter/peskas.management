@@ -43,6 +43,9 @@ This is how authoring notes and `tryCatch(as.data.frame(...))` once shipped insi
 - Fetches, data-frame conversion and `library()` calls use `#| include: false` and are wrapped in
   `::: {.lesson-plumbing}`. **Do not use `display:none`** — it can defer cell evaluation; the class
   zeroes margins instead.
+- **A `{webr}` cell with `input:` re-runs on every input change, and the runs overlap once R is up.** Feed
+  it inputs that settle once per load (`landings_settled` in `_landings-panel.qmd`): with two runs pending
+  at page open, `landings` once kept its columns and lost every row.
 - **Every visible code box contains only R the lesson explains.** No authoring notes, no file paths,
   no shortcodes, no jargon. Author notes go in HTML comments *above* the fence, never inside it.
 - Data loads automatically on page open; the button is a **retry, not a gate**. Gating it would
@@ -62,6 +65,12 @@ This is how authoring notes and `tryCatch(as.data.frame(...))` once shipped insi
   its own position and duration, so reordering means editing those strips and the "Next:" links too.
 - Lesson data comes from `GET /api/data-download/explorer-data` — permission-filtered in
   `api/data-download/explorer-data.js` through `resolveDownload` (`lib/download.js`, dataset fixed to `landings`), capped at `LESSON_ROW_CAP = 5000`.
+  Validated rows only. PeSKAS returns the first rows of its file, in the file's order (not the newest); the
+  trip the cap cuts through is dropped, and `X-Row-Cap` is sent only when the cap was hit. The panel gives
+  the trips and landing dates, so no lesson may call the loaded rows "all your records".
+- **The whole catch is one row per trip, then `tot_catch_kg`**: `distinct(trip_id, .keep_all = TRUE)`
+  (`trip_id` is unique within each country's file). `catch_kg` is for comparing kinds of fish only: in KEFS
+  it is the weighed sample (about 40% of the catch), and a measured catch has one row per length.
 - Lessons are **trip level only** (`landings`). Data Download also offers monthly figures per
   district (`district-months`), which the lessons do not load; the catalog page says so
   in its own banner (`dataExplorer:tripLevel`), and `intro.qmd` and `_landings-panel.qmd` say

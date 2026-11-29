@@ -40,7 +40,8 @@ example <- data.frame(
   gaul_2_name  = c("Shimoni", "Shimoni", "Shimoni", "Vanga", "Vanga"),
   gear         = c("hand line", "hand line", "hand line", "gillnet", "gillnet"),
   catch_taxon  = c("species 1", "species 2", "species 3", "species 1", "species 2"),
-  catch_kg     = c(12, 5, 3, 8, 6)
+  catch_kg     = c(12, 5, 3, 8, 6),
+  tot_catch_kg = c(20, 20, 20, 14, 14)
 )
 
 example

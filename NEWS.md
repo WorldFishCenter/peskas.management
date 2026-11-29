@@ -1,3 +1,12 @@
+# Management Platform 2.14.1
+
+## Fixed
+
+- **Your own records show up in the Data Academy again.** Every box that works on your records came back empty, although the panel said they were loaded.
+- **The Data Academy adds up the whole catch.** Totals by district or gear now count each trip once with its whole catch. Before, they added up only the fish weighed by kind, which in KEFS is part of the catch, so totals came out far too small and gears in the wrong order.
+- **The Data Academy says which records it loaded.** The panel gives the number of trips and the dates they were landed, and says when this is only part of your records. A trip is no longer cut in half at the limit.
+- **Lesson texts corrected:** the landing site is in the data, empty boxes show as NA, totals are for the trips recorded, and the lessons are in English.
+
 # Management Platform 2.14.0
 
 ## Added
