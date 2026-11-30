@@ -1,3 +1,9 @@
+# Management Platform 2.14.2
+
+## Changed
+
+- **Times are shown on a 12-hour clock** (5:05 pm instead of 17:05) in the submissions table, the submission details, "View full submission" and the audit log.
+
 # Management Platform 2.14.1
 
 ## Fixed

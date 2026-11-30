@@ -191,7 +191,7 @@ const AuditLog: React.FC = () => {
         enableSorting: true,
         cell: info => (
           <span className="text-nowrap">
-            {new Date(info.getValue() as string).toLocaleString()}
+            {new Date(info.getValue() as string).toLocaleString(undefined, { hour12: true })}
           </span>
         ),
       },

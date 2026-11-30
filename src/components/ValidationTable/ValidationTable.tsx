@@ -46,8 +46,9 @@ const formatDateWithDefault = (dateStr: string | null, defaultText: string, inva
       year: 'numeric',
       month: '2-digit',
       day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit'
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true
     });
   } catch {
     return invalidText;
@@ -133,8 +134,9 @@ const ValidationTable: React.FC = () => {
         year: 'numeric',
         month: '2-digit',
         day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit'
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true
       });
     } catch {
       return t('table.invalidDate');
